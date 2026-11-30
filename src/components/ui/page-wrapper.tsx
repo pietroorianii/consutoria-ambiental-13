@@ -1,5 +1,5 @@
 
-import React, { useEffect } from "react";
+import React, { lazy, Suspense, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { Navbar } from "@/components/ui/navbar";
 import { Footer } from "@/components/ui/footer";
@@ -7,6 +7,9 @@ import { TexturedBackground } from "@/components/ui/textured-background";
 import { StickyMobileCTA } from "@/components/ui/sticky-mobile-cta";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { useScrollAnimation } from "@/hooks/use-scroll-animation";
+
+// Carregado à parte: o chat não pesa na abertura da página.
+const AssistantWidget = lazy(() => import("@/components/assistant/AssistantWidget").then((m) => ({ default: m.AssistantWidget })));
 
 interface PageWrapperProps {
   children: React.ReactNode;
@@ -39,6 +42,9 @@ export function PageWrapper({ children }: PageWrapperProps) {
       <Footer />
       <StickyMobileCTA />
       <WhatsAppFloat />
+      <Suspense fallback={null}>
+        <AssistantWidget />
+      </Suspense>
     </div>
   );
 }
