@@ -20,7 +20,9 @@ create policy "site_insere_orcamentos" on public."ORÇAMENTOS"
   with check (
     terms_accepted is true
     and char_length(coalesce(full_name, '')) between 2 and 120
-    and email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+    -- e-mail é opcional no formulário enxuto; o WhatsApp é obrigatório
+    and (email = '' or email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$')
+    and char_length(regexp_replace(coalesce(phone, ''), '\D', '', 'g')) between 10 and 11
   );
 
 -- Sem políticas de SELECT/UPDATE/DELETE para anon: leitura só pelo painel do Supabase (service role).

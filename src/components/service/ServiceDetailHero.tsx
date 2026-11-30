@@ -34,7 +34,7 @@ export const ServiceDetailHero = ({ service }: ServiceDetailHeroProps) => {
         backText={isLicensingChild ? "Licenciamento ambiental" : "Todos os serviços"}
       >
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Link to="/request-quote" className="axis-btn-solid justify-center">Solicitar orçamento</Link>
+          <Link to={`/request-quote${service.id ? `?servico=${service.id}` : ""}`} className="axis-btn-solid justify-center">Pedir orçamento</Link>
           <Link to="/contact" className="axis-btn-ghost justify-center">Tirar uma dúvida</Link>
         </div>
       </AxisPageHero>

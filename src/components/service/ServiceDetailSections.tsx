@@ -323,7 +323,7 @@ export function RelatedAndCta({ s }: { s: ServiceDetailData }) {
             <a href={whatsappUrl(`Olá! Quero ajuda com ${s.title}.`)} target="_blank" rel="noopener noreferrer" className="axis-btn-solid justify-center">
               <MessageCircle className="h-5 w-5" /> Falar no WhatsApp
             </a>
-            <Link to="/request-quote" className="axis-btn-ghost justify-center">Pedir orçamento</Link>
+            <Link to={`/request-quote?servico=${s.id}`} className="axis-btn-ghost justify-center">Pedir orçamento</Link>
           </div>
         </div>
       </div>
