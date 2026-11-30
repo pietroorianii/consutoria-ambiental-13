@@ -1,77 +1,52 @@
+import { z } from "zod";
 
-import * as z from "zod";
+/**
+ * Pedido de orçamento enxuto: só o necessário para a equipe responder com uma proposta inicial.
+ * Documentos (CPF/CNPJ, porte, licenças anteriores etc.) são pedidos depois, na conversa.
+ */
+export const situations = [
+  { value: "novo", label: "Vou abrir ou ampliar", hint: "Ainda não tenho licença" },
+  { value: "renovar", label: "Preciso renovar", hint: "Já tenho licença" },
+  { value: "sem_licenca", label: "Opero sem licença", hint: "Quero regularizar" },
+  { value: "notificado", label: "Recebi notificação", hint: "Multa, auto ou ofício" },
+] as const;
 
-// Form validation schema com validações mais específicas
+export type Situation = (typeof situations)[number]["value"];
+
+const onlyDigits = (v: string) => v.replace(/\D/g, "");
+
 export const formSchema = z.object({
-  // Dados do Solicitante
-  fullName: z.string()
-    .min(3, { message: "Nome deve ter no mínimo 3 caracteres" })
-    .max(100, { message: "Nome deve ter no máximo 100 caracteres" })
-    .regex(/^[a-zA-ZÀ-ÿ\s]+$/, { message: "Nome deve conter apenas letras e espaços" }),
-  company: z.string().optional(),
-  documentId: z.string()
-    .min(11, { message: "CPF deve ter 11 dígitos ou CNPJ 14 dígitos" })
-    .regex(/^[\d.-/]+$/, { message: "Apenas números, pontos, hífens e barras são permitidos" }),
-  phone: z.string()
-    .min(10, { message: "Telefone deve ter pelo menos 10 dígitos" })
-    .max(15, { message: "Telefone deve ter no máximo 15 dígitos" })
-    .regex(/^[\d\s()\-+]+$/, { message: "Formato de telefone inválido" }),
-  email: z.string()
-    .email({ message: "Digite um e-mail válido" })
-    .max(255, { message: "E-mail deve ter no máximo 255 caracteres" }),
-
-  // Informações do Empreendimento
-  segment: z.string({ required_error: "Selecione um segmento" }),
-  location: z.string()
-    .min(3, { message: "Informe a localização completa (cidade/estado)" })
-    .max(100, { message: "Localização deve ter no máximo 100 caracteres" }),
-  size: z.string({ required_error: "Selecione o tamanho do empreendimento" }),
-  description: z.string()
-    .min(10, { message: "Descrição deve ter pelo menos 10 caracteres" })
-    .max(1000, { message: "Descrição deve ter no máximo 1000 caracteres" }),
-
-  // Serviço Desejado
-  service: z.string({ required_error: "Selecione um serviço" }),
-  serviceDetails: z.string()
-    .min(10, { message: "Forneça detalhes específicos do serviço (mínimo 10 caracteres)" })
-    .max(2000, { message: "Detalhes do serviço devem ter no máximo 2000 caracteres" }),
-  deadline: z.string({ required_error: "Selecione um prazo desejado" }),
-
-  // Contexto Ambiental
-  sector: z.string().optional(),
-  hasLicense: z.string(),
-  licenseDetails: z.string().optional(),
-  hasNotifications: z.string(),
-  notificationDetails: z.string().optional(),
-
-  // Informações Adicionais
-  estimatedBudget: z.string().optional(),
-  observations: z.string()
-    .optional()
-    .refine((val) => !val || val.length <= 2000, { 
-      message: "Observações devem ter no máximo 2000 caracteres" 
-    }),
-  
-  // Confirmação
-  termsAccepted: z.boolean().refine(val => val === true, {
-    message: "Você deve aceitar os termos e condições para continuar"
-  }),
-}).refine((data) => {
-  if (data.hasLicense === "sim" && (!data.licenseDetails || data.licenseDetails.trim().length < 10)) {
-    return false;
-  }
-  return true;
-}, {
-  message: "Forneça detalhes sobre as licenças existentes (mínimo 10 caracteres)",
-  path: ["licenseDetails"]
-}).refine((data) => {
-  if (data.hasNotifications === "sim" && (!data.notificationDetails || data.notificationDetails.trim().length < 10)) {
-    return false;
-  }
-  return true;
-}, {
-  message: "Forneça detalhes sobre as notificações existentes (mínimo 10 caracteres)",
-  path: ["notificationDetails"]
+  service: z.string().min(1, "Escolha um serviço ou \"Não sei\""),
+  situation: z.enum(["novo", "renovar", "sem_licenca", "notificado"], { errorMap: () => ({ message: "Escolha a situação" }) }),
+  city: z.string().trim().min(2, "Informe a cidade").max(80),
+  fullName: z
+    .string()
+    .trim()
+    .min(2, "Informe seu nome")
+    .max(100)
+    .regex(/^[\p{L}\s'.-]+$/u, "Use apenas letras no nome"),
+  phone: z
+    .string()
+    .refine((v) => onlyDigits(v).length >= 10 && onlyDigits(v).length <= 11, "Informe o WhatsApp com DDD"),
+  email: z.union([z.literal(""), z.string().trim().email("E-mail inválido")]),
+  company: z.string().trim().max(120).optional().default(""),
+  message: z.string().trim().max(1500, "Use no máximo 1.500 caracteres").optional().default(""),
+  termsAccepted: z.literal(true, { errorMap: () => ({ message: "Precisamos do seu aceite para responder" }) }),
 });
 
 export type FormValues = z.infer<typeof formSchema>;
+
+/** Campos de cada etapa (para validar só o que está na tela). */
+export const stepFields: Record<1 | 2, (keyof FormValues)[]> = {
+  1: ["service", "situation", "city"],
+  2: ["fullName", "phone", "email", "company", "message", "termsAccepted"],
+};
+
+/** Máscara (42) 99999-9999 */
+export const formatPhone = (v: string) => {
+  const d = onlyDigits(v).slice(0, 11);
+  if (d.length <= 2) return d.length ? `(${d}` : "";
+  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+};
