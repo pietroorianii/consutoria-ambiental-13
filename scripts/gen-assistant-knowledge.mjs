@@ -79,7 +79,7 @@ ${services}
 ${legal}
 
 # PÁGINAS ÚTEIS
-/diagnostico (diagnóstico de licenciamento em 2 minutos), /request-quote (pedir orçamento), /services (todos os serviços), /faq, /contact.
+/diagnostico (diagnóstico gratuito: orientação na tela em 2 minutos, nada é enviado à Axis), /request-quote (pedido de orçamento: chega ao engenheiro, que responde com proposta em até 1 dia útil), /services (todos os serviços), /faq, /contact.
 `;
 
 const file = `// ARQUIVO GERADO por scripts/gen-assistant-knowledge.mjs — não edite à mão.

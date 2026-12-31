@@ -1,4 +1,5 @@
 import { Controller } from "react-hook-form";
+import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, Clock, Loader2, MessageCircle, ShieldCheck } from "lucide-react";
 import { PageWrapper } from "@/components/ui/page-wrapper";
 import { MetaTags } from "@/components/layout/MetaTags";
@@ -20,7 +21,7 @@ const inputCls =
   "h-12 w-full rounded-xl border border-brand-dark/15 bg-white px-4 text-brand-dark placeholder:text-brand-dark/35 focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/20";
 
 const RequestQuotePage = () => {
-  const { form, step, next, back, onSubmit, isSubmitting, showSuccess, setShowSuccess, fallbackUrl, honeypotProps } = useQuoteRequest();
+  const { form, step, next, back, onSubmit, diagnostic, dropDiagnostic, isSubmitting, showSuccess, setShowSuccess, fallbackUrl, honeypotProps } = useQuoteRequest();
   const { register, control, formState: { errors }, watch } = form;
   const service = watch("service");
   const situation = watch("situation");
@@ -35,7 +36,7 @@ const RequestQuotePage = () => {
       />
       <AxisPageHero
         title={<>Peça seu orçamento <span className="font-semibold text-brand-lime">em menos de 1 minuto.</span></>}
-        description="Três cliques sobre o seu caso e um contato. O resto a gente conversa."
+        description="Este pedido chega direto ao engenheiro responsável, que responde com uma proposta. Três cliques sobre o seu caso e um contato; o resto a gente conversa."
         image={axisImages.seedling}
       />
 
@@ -48,6 +49,22 @@ const RequestQuotePage = () => {
             className="relative overflow-hidden rounded-[1.5rem] border border-brand-dark/10 bg-white shadow-[0_30px_60px_-40px_rgba(6,24,33,0.45)]"
           >
             <input {...honeypotProps} />
+
+            {/* Deixa claro o que é este formulário e como ele se liga ao diagnóstico */}
+            {diagnostic ? (
+              <div className="flex items-start justify-between gap-4 border-b border-brand-accent/20 bg-brand-accent/5 px-6 py-4 text-sm md:px-8">
+                <p className="text-brand-dark/80">
+                  <span className="font-semibold text-brand-dark">Seu diagnóstico vai junto com o pedido.</span> {diagnostic.headline}. Já marcamos o serviço e a situação; falta a cidade e o contato.
+                </p>
+                <button type="button" onClick={dropDiagnostic} className="shrink-0 font-semibold text-brand-accent underline-offset-4 hover:underline">
+                  Não enviar
+                </button>
+              </div>
+            ) : (
+              <p className="border-b border-brand-dark/10 bg-brand-cream/60 px-6 py-3 text-sm text-brand-dark/70 md:px-8">
+                Ainda não sabe do que precisa? <Link to="/diagnostico" className="font-semibold text-brand-accent underline-offset-4 hover:underline">Faça o diagnóstico gratuito</Link>: 2 minutos, resultado na tela e nada é enviado.
+              </p>
+            )}
 
             {/* Indicador de etapas */}
             <div className="flex items-center gap-3 border-b border-brand-dark/10 px-6 py-4 md:px-8">
@@ -221,7 +238,7 @@ const RequestQuotePage = () => {
                       <ArrowLeft className="h-4 w-4" /> Voltar
                     </button>
                     <button type="submit" disabled={isSubmitting} className="axis-btn-solid justify-center py-3.5 text-base disabled:opacity-60">
-                      {isSubmitting ? <><Loader2 className="h-5 w-5 animate-spin" /> Enviando...</> : <>Pedir orçamento <ArrowRight className="h-5 w-5" /></>}
+                      {isSubmitting ? <><Loader2 className="h-5 w-5 animate-spin" /> Enviando...</> : <>Enviar pedido de orçamento <ArrowRight className="h-5 w-5" /></>}
                     </button>
                   </div>
                 </div>

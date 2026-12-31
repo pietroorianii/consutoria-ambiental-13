@@ -159,7 +159,7 @@ const FAQPage = () => {
                   <Link to="/contact">Fale Conosco</Link>
                 </Button>
                 <Button asChild variant="outline" size="lg">
-                  <Link to="/request-quote">Solicitar Orçamento</Link>
+                  <Link to="/request-quote">Pedir orçamento</Link>
                 </Button>
               </div>
             </CardContent>

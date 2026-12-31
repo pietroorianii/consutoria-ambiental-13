@@ -4,6 +4,8 @@
  * Bases: Lei Estadual 22.252/2024, Decreto 9.541/2025, IN IAT 26/2026 (DILA), 09/2026 (poços),
  * 05/2026 e 19/2026 (supressão e compensação), LC 140/2011 art. 14 §4º (renovação).
  */
+import { legacyServiceRedirects, catalogById } from "@/data/serviceCatalog";
+import type { DiagnosticHandoff } from "@/lib/diagnostic-handoff";
 export type Sector = "industria" | "agro" | "construcao" | "comercio" | "saude" | "energia" | "outro";
 export type Situation = "novo" | "licenciado" | "sem_licenca" | "notificado";
 export type YesNo = "sim" | "nao" | "nao_sei";
@@ -151,4 +153,25 @@ export function answersToText(a: Answers, r: DiagnosticResult): string {
     `• Porte: ${label("size")}`,
     `Indicação: ${r.headline}`,
   ].join("\n");
+}
+
+const labelOf = (a: Answers, key: keyof Answers) => {
+  const q = questions.find((q) => q.key === key);
+  return q?.options.find((o) => o.value === a[key])?.label;
+};
+
+/** Dados que seguem do diagnóstico para o pedido de orçamento (só se o visitante pedir). */
+export function toHandoff(a: Answers, r: DiagnosticResult): DiagnosticHandoff {
+  // "/service/licensing#modalidades" -> "licensing"; ids antigos viram o serviço atual.
+  const rawId = r.items[0]?.href.replace("/service/", "").split("#")[0];
+  const id = rawId ? legacyServiceRedirects[rawId] ?? rawId : undefined;
+  const situationMap = { novo: "novo", licenciado: "renovar", sem_licenca: "sem_licenca", notificado: "notificado" } as const;
+  return {
+    summary: answersToText(a, r),
+    headline: r.headline,
+    serviceId: id && catalogById[id] ? id : undefined,
+    situation: a.situation ? situationMap[a.situation] : undefined,
+    sector: labelOf(a, "sector"),
+    size: labelOf(a, "size"),
+  };
 }

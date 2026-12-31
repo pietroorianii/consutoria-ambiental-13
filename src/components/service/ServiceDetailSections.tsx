@@ -317,7 +317,7 @@ export function RelatedAndCta({ s }: { s: ServiceDetailData }) {
         <div className="axis-navy-surface mt-14 grid gap-6 rounded-[1.5rem] p-8 text-white md:grid-cols-[1fr_auto] md:items-center md:p-12">
           <div>
             <h2 className="font-display text-2xl font-medium md:text-3xl">Vamos cuidar de {s.title.toLowerCase()} para você?</h2>
-            <p className="mt-2 text-brand-silver/80">Conte sua atividade e o local. A análise inicial é gratuita e sai em até 1 dia útil.</p>
+            <p className="mt-2 text-brand-silver/80">Conte sua atividade e o local. Um engenheiro analisa o seu caso em até 1 dia útil e envia uma proposta, sem compromisso.</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <a href={whatsappUrl(`Olá! Quero ajuda com ${s.title}.`)} target="_blank" rel="noopener noreferrer" className="axis-btn-solid justify-center">

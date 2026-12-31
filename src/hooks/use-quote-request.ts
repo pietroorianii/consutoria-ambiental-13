@@ -7,16 +7,9 @@ import { formSchema, stepFields, situations, type FormValues } from "@/types/quo
 import { catalogById } from "@/data/serviceCatalog";
 import { useSpamGuard } from "@/lib/spam-guard";
 import { whatsappUrl } from "@/config/company";
+import { readDiagnosticHandoff, clearDiagnosticHandoff, type DiagnosticHandoff } from "@/lib/diagnostic-handoff";
 
 export const NOT_SURE = "Não sei, quero orientação";
-
-const readDiagnostic = () => {
-  try {
-    return sessionStorage.getItem("axis-diagnostico") ?? "";
-  } catch {
-    return "";
-  }
-};
 
 export const useQuoteRequest = () => {
   const [params] = useSearchParams();
@@ -26,21 +19,31 @@ export const useQuoteRequest = () => {
   const [showSuccess, setShowSuccess] = useState(false);
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null);
 
-  // ?servico=<id> vindo da página de um serviço já marca a opção.
-  const preService = catalogById[params.get("servico") ?? ""]?.title ?? "";
+  // Vindo do Diagnóstico (?origem=diagnostico), as respostas seguem junto no pedido. Só nesse caso:
+  // quem abre o orçamento por outro caminho não recebe dados de um diagnóstico antigo.
+  const [diagnostic, setDiagnostic] = useState<DiagnosticHandoff | null>(() =>
+    params.get("origem") === "diagnostico" ? readDiagnosticHandoff() : null,
+  );
+  const dropDiagnostic = () => {
+    setDiagnostic(null);
+    clearDiagnosticHandoff();
+  };
+
+  // ?servico=<id> (página de um serviço) ou o serviço indicado pelo diagnóstico já marcam a opção.
+  const preService = catalogById[params.get("servico") ?? diagnostic?.serviceId ?? ""]?.title ?? "";
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     mode: "onTouched",
     defaultValues: {
       service: preService,
-      situation: undefined,
+      situation: diagnostic?.situation,
       city: "",
       fullName: "",
       phone: "",
       email: "",
       company: "",
-      message: readDiagnostic(),
+      message: "",
       termsAccepted: false as unknown as true,
     },
   });
@@ -69,6 +72,7 @@ export const useQuoteRequest = () => {
       `• WhatsApp: ${d.phone}`,
       d.email ? `• E-mail: ${d.email}` : "",
       d.message ? `• Detalhes: ${d.message}` : "",
+      diagnostic ? `\n${diagnostic.summary}` : "",
     ].filter(Boolean).join("\n");
   };
 
@@ -92,21 +96,23 @@ export const useQuoteRequest = () => {
         email: d.email.trim().toLowerCase(),
         company: d.company?.trim() || null,
         service: d.service,
-        service_details: sitLabel,
+        // "Origem" aparece no e-mail de aviso: você vê de cara se o pedido veio com diagnóstico.
+        service_details: `${sitLabel} | Origem: ${diagnostic ? "diagnóstico gratuito" : "pedido direto"}`,
         location: d.city.trim(),
         deadline: d.situation === "notificado" ? "Urgente (notificação recebida)" : "A combinar",
-        description: d.message?.trim() || "Sem detalhes adicionais",
+        description: [d.message?.trim(), diagnostic?.summary].filter(Boolean).join("\n\n") || "Sem detalhes adicionais",
         has_license: d.situation === "renovar" ? "sim" : "não",
         has_notifications: d.situation === "notificado" ? "sim" : "não",
-        segment: "Não informado",
-        size: "Não informado",
+        segment: diagnostic?.sector ?? "Não informado",
+        size: diagnostic?.size ?? "Não informado",
         document_id: "",
         terms_accepted: true,
         created_at: new Date().toISOString(),
       });
       if (error) throw error;
 
-      try { sessionStorage.removeItem("axis-diagnostico"); } catch { /* ignore */ }
+      clearDiagnosticHandoff();
+      setDiagnostic(null);
       setShowSuccess(true);
       form.reset();
       setStep(1);
@@ -119,5 +125,5 @@ export const useQuoteRequest = () => {
     }
   };
 
-  return { form, step, next, back, onSubmit, isSubmitting, showSuccess, setShowSuccess, fallbackUrl, honeypotProps };
+  return { form, step, next, back, onSubmit, diagnostic, dropDiagnostic, isSubmitting, showSuccess, setShowSuccess, fallbackUrl, honeypotProps };
 };
