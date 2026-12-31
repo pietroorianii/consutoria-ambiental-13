@@ -79,7 +79,7 @@ export const faqData: FAQCategory[] = [
         question: "Quanto custam os serviços de consultoria ambiental?",
         answer: "O investimento varia conforme a complexidade: licenças simplificadas podem custar de R$ 3.000 a R$ 15.000, licenças complexas de R$ 15.000 a R$ 80.000, outorgas de R$ 5.000 a R$ 25.000. O importante é ver como investimento preventivo - o custo de uma multa ou embargo sempre supera o investimento em conformidade.",
         relatedLink: {
-          text: "Solicitar orçamento personalizado",
+          text: "Pedir orçamento",
           href: "/request-quote"
         }
       },

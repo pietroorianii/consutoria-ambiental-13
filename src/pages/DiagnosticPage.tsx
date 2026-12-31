@@ -14,7 +14,7 @@ const DiagnosticPage = () => (
     />
     <AxisPageHero
       title={<>Qual licença ambiental <span className="font-semibold text-brand-lime">você precisa?</span></>}
-      description="Cinco perguntas, dois minutos. Você recebe o caminho provável para a sua atividade e pode pedir a confirmação de um engenheiro, sem custo."
+      description="Cinco perguntas, dois minutos, sem cadastro. Você vê na tela o caminho provável para a sua atividade. Nada é enviado para a Axis, a menos que você peça o orçamento no final."
       image={axisImages.heroValley}
     />
     <section className="bg-brand-cream py-14 md:py-20">

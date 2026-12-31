@@ -13,11 +13,11 @@ export function CTASection() {
             </h2>
             <span className="axis-rule mt-6" />
             <p className="mt-6 max-w-md text-lg leading-relaxed text-brand-silver/80">
-              Conte o que sua empresa faz e onde opera. Em até um dia útil você recebe a análise inicial, sem custo.
+              Conte o que sua empresa faz e onde opera. Um engenheiro analisa o seu caso em até um dia útil e envia uma proposta, sem compromisso.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Link to="/request-quote" className="axis-btn-solid group justify-center px-7 py-3.5 text-base">
-                Solicitar diagnóstico gratuito
+                Pedir orçamento
                 <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
               </Link>
               <Link to="/contact" className="axis-btn-ghost justify-center px-7 py-3.5 text-base">
