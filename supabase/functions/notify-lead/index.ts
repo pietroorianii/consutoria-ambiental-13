@@ -5,8 +5,12 @@
 // Variáveis (Supabase > Edge Functions > Secrets):
 //   RESEND_API_KEY   obrigatória
 //   WEBHOOK_SECRET   obrigatória — o mesmo valor vai no header x-supabase-webhook-secret do webhook
-//   NOTIFY_EMAIL     destino dos avisos (padrão contato@axisambiental.com.br)
-//   FROM_EMAIL       remetente verificado no Resend (padrão noreply@axisambiental.com.br)
+//   NOTIFY_EMAIL     obrigatória — e-mail que recebe os avisos
+//   FROM_EMAIL       opcional — remetente (padrão onboarding@resend.dev)
+//
+// Sem domínio próprio verificado no Resend, o remetente onboarding@resend.dev só entrega para o
+// e-mail dono da conta Resend. Por isso NOTIFY_EMAIL precisa ser esse mesmo e-mail até haver domínio verificado.
+// Quando houver domínio verificado em resend.com/domains, troque FROM_EMAIL para um endereço desse domínio.
 
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 
@@ -115,8 +119,12 @@ serve(async (req: Request): Promise<Response> => {
     console.error("RESEND_API_KEY não configurada");
     return new Response("RESEND_API_KEY missing", { status: 500 });
   }
-  const notifyEmail = Deno.env.get("NOTIFY_EMAIL") ?? "contato@axisambiental.com.br";
-  const fromEmail = Deno.env.get("FROM_EMAIL") ?? "noreply@axisambiental.com.br";
+  const notifyEmail = Deno.env.get("NOTIFY_EMAIL")?.trim();
+  if (!notifyEmail) {
+    console.error("NOTIFY_EMAIL não configurado");
+    return new Response("NOTIFY_EMAIL missing", { status: 500 });
+  }
+  const fromEmail = Deno.env.get("FROM_EMAIL")?.trim() || "onboarding@resend.dev";
   const validReplyTo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : undefined;
 
   const res = await fetch("https://api.resend.com/emails", {
@@ -126,7 +134,12 @@ serve(async (req: Request): Promise<Response> => {
   });
 
   if (!res.ok) {
-    console.error("Erro Resend:", await res.text());
+    const detail = (await res.text()).slice(0, 500);
+    if (res.status === 403) {
+      console.error("Resend recusou (403). Sem domínio verificado, NOTIFY_EMAIL tem de ser o e-mail da conta Resend:", detail);
+    } else {
+      console.error("Erro Resend:", res.status, detail);
+    }
     return new Response("Email provider error", { status: 502 });
   }
   return new Response(JSON.stringify({ success: true }), { status: 200, headers: { "Content-Type": "application/json" } });

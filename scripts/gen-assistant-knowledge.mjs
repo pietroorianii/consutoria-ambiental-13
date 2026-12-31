@@ -62,8 +62,9 @@ const services = catalog
   )
   .join("\n");
 
+// Cada norma vai com o que muda, quem é afetado e a fonte: o assistente só pode citar o que estiver aqui.
 const legal = legalUpdates
-  .map((u) => `- [${u.date}] ${u.title}. ${u.who}`)
+  .map((u) => `- [${u.date}] (${u.scope}) ${u.title}. O que muda: ${u.change} Quem é afetado: ${u.who} Fonte: ${u.sourceLabel}.`)
   .join("\n");
 
 const knowledge = `# EMPRESA
@@ -75,7 +76,7 @@ Atendimento: ${company.hours}. Retorno: ${company.responseTime}.
 # SERVIÇOS (única lista de serviços que existe)
 ${services}
 
-# RADAR NORMATIVO (revisado em ${LEGAL_UPDATES_REVIEWED_AT}; pode estar desatualizado depois disso)
+# RADAR NORMATIVO (única lista de normas que você pode citar; revisada em ${LEGAL_UPDATES_REVIEWED_AT}; pode estar desatualizada depois disso)
 ${legal}
 
 # PÁGINAS ÚTEIS

@@ -84,9 +84,9 @@ Configure as seguintes variáveis no painel do Supabase em
 | Variável | Descrição | Exemplo |
 |---|---|---|
 | `RESEND_API_KEY` | Chave da API do Resend (resend.com) | `re_XXXXXXXXXXXX` |
-| `NOTIFY_EMAIL` | E-mail que receberá as notificações | `contato@axisambiental.com.br` |
-| `FROM_EMAIL` | E-mail remetente (deve ser verificado no Resend) | `noreply@axisambiental.com.br` |
-| `WEBHOOK_SECRET` | Segredo compartilhado com o webhook (opcional mas recomendado) | `sua_senha_segura_aqui` |
+| `NOTIFY_EMAIL` | E-mail que receberá as notificações (obrigatório; sem domínio verificado no Resend, tem de ser o e-mail da conta Resend) | `voce@exemplo.com` |
+| `FROM_EMAIL` | Remetente (opcional; padrão `onboarding@resend.dev`; troque quando tiver domínio verificado) | `onboarding@resend.dev` |
+| `WEBHOOK_SECRET` | Segredo compartilhado com o webhook (obrigatório) | `sua_senha_segura_aqui` |
 
 ### Deploy da Edge Function
 
