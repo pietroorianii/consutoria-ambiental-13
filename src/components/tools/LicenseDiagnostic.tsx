@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, Check, MessageCircle, RotateCcw } from "lucide-react";
-import { questions, diagnose, answersToText, type Answers } from "./diagnosticLogic";
+import { questions, diagnose, answersToText, toHandoff, type Answers } from "./diagnosticLogic";
+import { saveDiagnosticHandoff } from "@/lib/diagnostic-handoff";
 import { whatsappUrl } from "@/config/company";
 import { cn } from "@/lib/utils";
 
@@ -12,8 +13,6 @@ const urgencyCopy = {
   alta: { label: "Prioridade alta", cls: "bg-amber-100 text-amber-800", bar: "w-3/4 bg-amber-500" },
   maxima: { label: "Urgente", cls: "bg-red-100 text-red-700", bar: "w-full bg-red-500" },
 } as const;
-
-export const DIAGNOSTIC_STORAGE_KEY = "axis-diagnostico";
 
 export function LicenseDiagnostic() {
   const [step, setStep] = useState(0);
@@ -28,12 +27,9 @@ export function LicenseDiagnostic() {
     setStep((s) => s + 1);
   };
 
+  // Só guarda no navegador quando o visitante decide pedir o orçamento. Nada vai para a Axis antes disso.
   const saveForQuote = () => {
-    try {
-      sessionStorage.setItem(DIAGNOSTIC_STORAGE_KEY, summaryText);
-    } catch {
-      /* armazenamento indisponível: segue sem pré-preencher */
-    }
+    if (result) saveDiagnosticHandoff(toHandoff(answers, result));
   };
 
   const restart = () => {
@@ -124,15 +120,18 @@ export function LicenseDiagnostic() {
               </ul>
 
               <div className="axis-navy-surface mt-8 rounded-2xl p-6 text-white md:p-8">
-                <p className="font-display text-xl font-medium">Quer a confirmação de um engenheiro, sem custo?</p>
-                <p className="mt-2 text-sm text-brand-silver/80">Enviamos suas respostas junto. Você recebe a análise do seu caso em até 1 dia útil.</p>
-                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                  <a href={whatsappUrl(summaryText)} target="_blank" rel="noopener noreferrer" className="axis-btn-solid justify-center">
-                    <MessageCircle className="h-5 w-5" /> Enviar pelo WhatsApp
-                  </a>
-                  <Link to="/request-quote" onClick={saveForQuote} className="axis-btn-ghost justify-center">
-                    Preencher pedido completo
+                <p className="font-display text-xl font-medium">Quer que um engenheiro analise o seu caso?</p>
+                <p className="mt-2 max-w-xl text-sm text-brand-silver/85">
+                  Este diagnóstico é só orientação e ficou no seu navegador: <strong className="font-semibold text-white">nada foi enviado para a Axis</strong>.
+                  Peça o orçamento e suas respostas vão junto. Você só informa a cidade e o contato.
+                </p>
+                <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
+                  <Link to="/request-quote?origem=diagnostico" onClick={saveForQuote} className="axis-btn-solid justify-center">
+                    Pedir orçamento com este diagnóstico <ArrowUpRight className="h-5 w-5" />
                   </Link>
+                  <a href={whatsappUrl(summaryText)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 text-sm font-medium text-brand-silver underline-offset-4 hover:text-white hover:underline">
+                    <MessageCircle className="h-4 w-4" /> Prefere conversar? Chamar no WhatsApp
+                  </a>
                 </div>
               </div>
 

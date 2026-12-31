@@ -1,4 +1,4 @@
-project_id = "ndygqfwwshjngzukypyr"
+project_id = "erqfadqqrjvvtijzllhf"
 
 # notify-lead é chamada pelo Database Webhook e confere o próprio segredo (x-supabase-webhook-secret),
 # então o gateway não exige JWT. A função recusa qualquer chamada sem o segredo.

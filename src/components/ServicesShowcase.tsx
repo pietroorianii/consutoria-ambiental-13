@@ -8,6 +8,9 @@ import { cn } from "@/lib/utils";
 const featuredIds = ["licensing", "authorizations", "water_grants", "technical_studies", "compliance", "consulting"];
 const featured = featuredIds.map((id) => catalogById[id]);
 const others = catalog.filter((s) => !featuredIds.includes(s.id));
+const homeTitles: Record<string, string> = {
+  authorizations: "Autorizações Ambientais",
+};
 
 function PillarTile({ p }: { p: CatalogService }) {
   const Icon = p.icon;
@@ -33,7 +36,7 @@ function PillarTile({ p }: { p: CatalogService }) {
 
       <div className="relative flex flex-col justify-center gap-3 p-7 sm:pl-4">
         <Icon className={cn("h-8 w-8", water ? "text-brand-water" : "text-brand-lime")} strokeWidth={1.6} />
-        <h3 className="font-display text-xl font-semibold leading-tight md:text-[1.4rem]">{p.title}</h3>
+        <h3 className="font-display text-xl font-semibold leading-tight md:text-[1.4rem]">{homeTitles[p.id] ?? p.title}</h3>
         <span className={water ? "axis-rule-water" : "axis-rule"} />
         <p className="text-sm leading-relaxed text-brand-silver/80">{p.short}</p>
         <span className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-lime">

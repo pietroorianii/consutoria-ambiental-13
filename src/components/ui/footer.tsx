@@ -10,7 +10,7 @@ const quickLinks = [
   { to: "/services", label: "Serviços" },
   { to: "/faq", label: "Dúvidas frequentes" },
   { to: "/#radar", label: "Radar normativo" },
-  { to: "/request-quote", label: "Solicitar orçamento" },
+  { to: "/request-quote", label: "Pedir orçamento" },
   { to: "/contact", label: "Contato" },
   { to: "/marca", label: "Identidade visual" },
   { to: "/privacidade", label: "Política de privacidade" },

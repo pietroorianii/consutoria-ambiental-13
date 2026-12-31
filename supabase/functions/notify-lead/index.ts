@@ -96,7 +96,8 @@ serve(async (req: Request): Promise<Response> => {
 
   const createdAt = String(pick(r, "created_at") ?? new Date().toISOString());
   const when = new Date(createdAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
-  const subject = `[AXIS] ${isQuote ? "Novo pedido de orçamento" : "Nova mensagem de contato"}: ${String(name).slice(0, 80)}`;
+  const fromDiagnostic = isQuote && String(pick(r, "service_details") ?? "").includes("Origem: diagnóstico");
+  const subject = `[AXIS] ${isQuote ? (fromDiagnostic ? "Novo pedido de orçamento (com diagnóstico)" : "Novo pedido de orçamento") : "Nova mensagem de contato"}: ${String(name).slice(0, 80)}`;
 
   const html = `
   <div style="font-family:Arial,sans-serif;max-width:640px;margin:auto">

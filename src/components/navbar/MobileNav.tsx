@@ -51,7 +51,7 @@ export function MobileNav() {
               Diagnóstico grátis
             </Link>
             <Link to="/request-quote" onClick={() => setIsOpen(false)} className="axis-btn-ghost mt-3 justify-center">
-              Solicitar orçamento
+              Pedir orçamento
             </Link>
           </nav>
         </SheetContent>
